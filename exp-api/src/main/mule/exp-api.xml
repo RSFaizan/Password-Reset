@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <http:listener-config name="exp-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8083" />
+    </http:listener-config>
+    <apikit:config name="exp-api-config" api="resource::dd43122e-8077-4e69-9a91-450aaed3b22f:exp-api:1.0.0:raml:zip:exp-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="4f834181-7f24-4076-8129-975142e46354" >
+		<http:request-connection host="localhost" port="8082" />
+	</http:request-config>
+	<flow name="exp-api-main">
+        <http:listener config-ref="exp-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="exp-api-config" />
+        <error-handler ref="APIKITWAY">
+            
+        </error-handler>
+    </flow>
+    <flow name="exp-api-console">
+        <http:listener config-ref="exp-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="exp-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\reset-password:exp-api-config">
+		<http:request doc:name="Request" doc:id="c813f7d7-d906-4f5c-9760-0358efe84430" config-ref="HTTP_Request_config" path="/api/reset-password">
+			<http:query-params ><![CDATA[#[{
+  "token": attributes.queryParams.token
+}]]]></http:query-params>
+		</http:request>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<error-handler ref="prc-errorhandlersError_Handler-HTTP" />
+    </flow>
+    <flow name="post:\forgot-password:application\json:exp-api-config">
+        <http:request doc:name="Request" doc:id="b709c741-7774-461c-9474-dba6e4b2076c" config-ref="HTTP_Request_config" path="api/forgot-password" method="POST">
+			<http:query-params ><![CDATA[#[{
+	"email":payload.email
+}]]]></http:query-params>
+
+  <http:response-validator>
+        <http:success-status-code-validator values="200..599"/>
+    </http:response-validator>
+
+		</http:request>
+		<set-variable variableName="httpStatus" value="#[attributes.statusCode]" />
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload
+]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<error-handler ref="prc-errorhandlersError_Handler-HTTP" />
+    </flow>
+    <flow name="post:\reset-password:application\json:exp-api-config">
+        <http:request doc:name="Request" doc:id="a6968988-8101-49d7-a119-f43571015622" config-ref="HTTP_Request_config" method="POST" path="/api/reset-password"/>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+            <ee:variables>
+            	<ee:set-variable variableName="httpStatus"><![CDATA[202]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+		<error-handler ref="prc-errorhandlersError_Handler-HTTP" />
+    </flow>
+</mule>

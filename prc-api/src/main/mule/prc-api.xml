@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd">
+    <http:listener-config name="prc-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8082" />
+    </http:listener-config>
+    <apikit:config name="prc-api-config" api="resource::dd43122e-8077-4e69-9a91-450aaed3b22f:prc-api:1.0.0:raml:zip:prc-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="428a27dc-474f-4670-b01d-f8138d77a5f5">
+		<http:request-connection host="localhost" port="8081" />
+	</http:request-config>
+	<email:smtp-config name="Email_SMTP" doc:name="Email SMTP" doc:id="9a564b9c-d227-4132-9a28-52a0a7707c72" >
+		<email:smtp-connection host="smtp.gmail.com" port="587" user="homep2525@gmail.com" password="jcxqsnpzlmsxypgr" >
+			<email:properties >
+				<email:property key="mail.smtp.starttls.enable" value="true" />
+			</email:properties>
+		</email:smtp-connection>
+	</email:smtp-config>
+	<flow name="prc-api-main" doc:id="aa2c1ec2-29a3-4237-8263-644c27a7ebb7">
+        <http:listener config-ref="prc-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+		<apikit:router config-ref="prc-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="prc-api-console">
+        <http:listener config-ref="prc-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="prc-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\reset-password:prc-api-config" doc:id="074d9565-5921-4236-bb2e-96a0071cef7e">
+		<set-variable value="#[attributes.queryParams.token]" doc:name="attribute" doc:id="c5cbc693-8ba4-4725-ba57-ec35ed25d316" variableName="attribute"/>
+		<logger level="INFO" doc:name="Logger" doc:id="2e66b566-08e1-42dc-9a07-8dda01c0552f" message="#[payload]"/>
+		<http:request doc:name="Request" doc:id="693839b0-2c93-4323-9dce-b86bb4eaf4e9" config-ref="HTTP_Request_config" path="api/user-lookup">
+			<http:query-params ><![CDATA[#[{
+	"token":vars.attribute
+}]]]></http:query-params>
+		</http:request>
+		<logger level="INFO" doc:name="Logger" doc:id="e0d8cdfd-94d9-4eb7-9103-a46cfe65a30e" message="#[vars.attribute]"/>
+		<logger level="INFO" doc:name="Logger" doc:id="eac0c6cd-1871-4c98-9614-be09a2c7ec10" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="c59e5a28-ded5-40cf-a894-3f4dc0aa43f5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+
+output application/json
+var currentTimeString = now() as String {format: "yyyyMMddHHmmss"}
+var expiryTimeString  = if (payload.expiresAt != null)
+                            (payload.expiresAt replace "T" with "" replace "Z" with "" replace "-" with "" replace ":" with "" replace " " with "")[0 to 13]
+                        else
+                            ""
+var isTokenExpired = if (expiryTimeString != "") currentTimeString > expiryTimeString else false
+var tokenIsAlreadyUsed = payload.expired == true or payload.expired == 1
+---
+{
+	valid: if (payload.valid == false or isTokenExpired or tokenIsAlreadyUsed) false else true,
+	reason: if (payload.valid == false) "NOT_FOUND"
+			else if (tokenIsAlreadyUsed) "USED"
+			else if (isTokenExpired) "EXPIRED"
+			else "VALID"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<choice doc:name="Choice" doc:id="329ff0b7-3a7b-428a-8ad1-d0285fbbe050" >
+			<when expression="#[payload.valid == true]">
+				<logger level="INFO" doc:name="Logger" doc:id="5adc6961-d9b2-4f87-acac-e08704d68c3c" message="#[payload]"/>
+				<ee:transform doc:name="Transform Message" doc:id="f5ac4011-9976-4922-b951-302ff3147288" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "valid": true,
+  "token": payload.token
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  valid: true,
+  message: "Token is valid. Please enter your new password."
+} as Object {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Transform Message" doc:id="3edcdb62-b90c-43bc-8bd9-37f0e24c6d93" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 400,
+    "type": "Bad Request",
+    "description": "Invalid input provided or Token Expired. Please check the request data."
+  }
+}
+]]></ee:set-payload>
+					</ee:message>
+				  <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
+                    </ee:variables>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<error-handler ref="prc-errorhandlersError_Handler-HTTP" />
+    </flow>
+    <flow name="post:\forgot-password:application\json:prc-api-config" doc:id="ed1f91d8-8496-41ce-aac9-85a18a6df70f">
+        <logger level="INFO" doc:name="Logger-prc1" doc:id="f48553ac-d275-467f-a404-34b2feb75e2f" message="#[payload]"/>
+		<http:request doc:name="Request" doc:id="1eece041-9466-4496-b6aa-1e5bd570256d" config-ref="HTTP_Request_config" path="api/user-lookup" >
+			<http:query-params ><![CDATA[#[{
+	"email":payload.email
+}]]]></http:query-params>
+		</http:request>
+		<logger level="INFO" doc:name="Logger-prc2" doc:id="b2223b97-ce5f-487c-af46-6364479e89da" message="#[payload]"/>
+		<choice doc:name="Choice" doc:id="5a74c35b-4d48-45b9-a474-e168e93e3fb6" >
+			<when expression="#[payload.found == true]">
+				<set-variable value="#[payload]" doc:name="Set Variable" doc:id="c5e7fc63-4127-405e-8bfd-7cf769558452" variableName="pay"/>
+				<logger level="INFO" doc:name="Logger" doc:id="45cd96f2-6537-49da-8a2a-ad1bda583cd8" message="#[payload]"/>
+				<set-variable value="#[payload.email]" doc:name="Display_Email" doc:id="cc57636d-eee9-459a-94ca-ed5d79ee7fef" variableName="Dis-Email"/>
+				<set-variable value="#[uuid()]" doc:name="Set Variable" doc:id="dcc074c6-a58a-4198-ae91-f0f6601a9394" variableName="Token_for_email"/>
+				<logger level="INFO" doc:name="Logger" doc:id="271154f2-1553-4dde-b944-e3270616e3cf" message="#[vars.Token_for_email]"/>
+				<http:request doc:name="Request" doc:id="be885e5a-12e4-4967-a29f-b8f7019c82d6" config-ref="HTTP_Request_config" method="POST" path="api/token-password">
+					<http:body ><![CDATA[#[%dw 2.0
+output application/json
+---
+{
+  "userId": vars.pay.userId,
+  "token": vars.Token_for_email,
+  "expiresAt": (now() >> "IST") + |PT1M|,
+  "action": "SAVE_TOKEN"
+}]]]></http:body>
+					<http:headers ><![CDATA[#[{
+	"Content-type":"application/json"
+}]]]></http:headers>
+				</http:request>
+				<logger level="INFO" doc:name="Logger" doc:id="8da2eeaa-f06c-48d4-961b-befc8738b300" message="#[payload]"/>
+				<email:send doc:name="Send" doc:id="761e2768-786b-4bbe-8d87-e842fcf4cc91" config-ref="Email_SMTP" fromAddress="homep2525@gmail.com" subject="Password Reset Request">
+					<email:to-addresses >
+						<email:to-address value='#[vars."Dis-Email"]' />
+					</email:to-addresses>
+					<email:body contentType="text/html">
+						<email:content ><![CDATA[#["<html>
+  <body style='font-family: Arial, sans-serif; color:#333;'>
+
+    <p>Dear User,</p>
+
+    <p>We received a request to reset your account password.</p>
+
+    <p>Please click the button below to securely reset your password:</p>
+
+    <a href='http://localhost:8083/api/reset-password?token=" ++ vars.Token_for_email ++ "'
+       style='background-color:#007BFF;
+              color:white;
+              padding:12px 24px;
+              text-decoration:none;
+              border-radius:6px;
+              display:inline-block;
+              font-weight:bold;'>
+       Reset Password
+    </a>
+
+    <p style='margin-top:20px;'>Alternatively, you can use the following token manually:</p>
+
+    <p style='font-weight:bold; color:#555;'>
+      Token: " ++ vars.Token_for_email ++ "
+    </p>
+
+    <p>This link and token will expire in 30 minutes for security reasons.</p>
+
+    <p>If you did not request this password reset, please ignore this email.</p>
+
+    <br/>
+
+    <p>Regards,<br/>
+    <strong>Support Team</strong></p>
+
+  </body>
+</html>"]]]></email:content>
+					</email:body>
+				</email:send>
+				<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "202",
+  message: "Reset link has been sent to the user."
+} ]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+			</when>
+			<otherwise >
+				<set-variable value="404" doc:name="Set Variable" doc:id="9f96ab0e-370a-4db5-a864-aa62e0e22fdb" variableName="httpStatus"/>
+				<ee:transform doc:name="Transform Message" doc:id="f948dd8c-ecf2-46b6-9e44-2c6b784292aa" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "status": 404,
+  "message": "User not found"
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<error-handler ref="prc-errorhandlersError_Handler1-HTTP-EMAIL" />
+    </flow>
+    <flow name="post:\reset-password:application\json:prc-api-config" doc:id="9f7489d8-35b2-421b-b877-0df3c7362d5a">
+		<choice doc:name="Choice" doc:id="d5b4fb2a-f8c9-4d36-b26e-d99070ef092b" >
+			<when expression="#[payload.newPassword != payload.confirmPassword]">
+				<ee:transform doc:name="Transform Message" doc:id="9f52d1ac-b4dd-4468-9c27-396a7e85023e" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "message": "Passwords do not match."
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
+                    </ee:variables>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<set-variable value="#[payload.token]" doc:name="Set Variable" doc:id="1091c425-d963-4c20-8f4e-22dab455e9bf" variableName="newtok"/>
+				<set-variable value="#[payload.newPassword]" doc:name="Set Variable" doc:id="bf46d582-0a49-4a6d-b7ed-d6eb86924553" variableName="newpass"/>
+				<http:request doc:name="Request" doc:id="6c48deeb-0d08-4a48-a0fb-0941e95dd2fe" config-ref="HTTP_Request_config" path="api/user-lookup">
+			<http:query-params><![CDATA[#[{
+	"token":payload.token
+}]]]></http:query-params>
+		</http:request>
+				<set-variable value="#[payload.userId]" doc:name="Set Variable" doc:id="0fa62940-b6a7-4503-b643-2d4aacb384a4" variableName="userid"/>
+				<logger level="INFO" doc:name="Logger" doc:id="b078c0f7-53b0-40d2-87db-855035627e2c" message="#[payload]"/>
+				<ee:transform doc:name="Transform Message" doc:id="58ba0bbe-4d58-46bf-8bf1-f2861e0ab64d">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+
+output application/json
+var currentTimeString = now() as String {format: "yyyyMMddHHmmss"}
+var expiryTimeString  = if (payload.expiresAt != null)
+                            (payload.expiresAt replace "T" with "" replace "Z" with "" replace "-" with "" replace ":" with "" replace " " with "")[0 to 13]
+                        else
+                            ""
+var isTokenExpired = if (expiryTimeString != "") currentTimeString > expiryTimeString else false
+var tokenIsAlreadyUsed = payload.expired == true or payload.expired == 1
+---
+{
+	valid: if (payload.valid == false or isTokenExpired or tokenIsAlreadyUsed) false else true,
+	reason: if (payload.valid == false) "NOT_FOUND"
+			else if (tokenIsAlreadyUsed) "USED"
+			else if (isTokenExpired) "EXPIRED"
+			else "VALID"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				<choice doc:name="Choice" doc:id="a71e258f-b0df-4716-a973-f50d1dedf4f9" >
+					<when expression="#[payload.valid == false]">
+						<ee:transform doc:name="Transform Message" doc:id="aa098896-b111-4b19-8cc3-fd1a8b600f97" >
+							<ee:message >
+								<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "status": 400,
+  "message": "Invalid or already used token."
+}]]></ee:set-payload>
+							</ee:message>
+							<ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+						</ee:transform>
+					</when>
+					<when expression='#[payload.valid == true and payload.reason == "Expired"]'>
+						<ee:transform doc:name="Transform Message" doc:id="4ce3d1bd-7710-47ed-acf2-f8437deeead8" >
+							<ee:message >
+								<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 400,
+    "type": "Bad Request",
+    "description": "Invalid input provided or Token Expired. Please check the request data."
+  }
+}
+]]></ee:set-payload>
+							</ee:message>
+							  <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
+                    </ee:variables>
+						</ee:transform>
+					</when>
+					<otherwise >
+						<ee:transform doc:name="Transform Message" doc:id="ac2debb0-4270-404a-b6b7-411e399e57df" >
+							<ee:message >
+								<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  userId: payload.userId,
+  token: vars.newtok,
+  newPasswordHash: vars.newpass as String,  // (replace with bcrypt in real)
+  action: "UPDATE_PASSWORD"
+}]]></ee:set-payload>
+							</ee:message>
+						</ee:transform>
+						<logger level="INFO" doc:name="Logger" doc:id="73bf9939-96ba-4966-bd4f-311a12d89737" message="#[payload]"/>
+						<http:request doc:name="Request" doc:id="d9d99c32-deb2-4311-8435-2c540c22bb24" config-ref="HTTP_Request_config" method="POST" path="api/token-password">
+							<http:body ><![CDATA[#[{"userId": vars.userid,
+  "token": vars.newtok,
+  "newPasswordHash": vars.newpass,
+  "action": "UPDATE_PASSWORD"
+}]]]></http:body>
+						</http:request>
+						<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "200",
+  message: "Password has been reset successfully."
+} as Object {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+					</otherwise>
+				</choice>
+			</otherwise>
+		</choice>
+		<error-handler ref="prc-errorhandlersError_Handler-HTTP" />
+    </flow>
+</mule>

@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+	xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<munit:config name="exp-api-test-suite.xml" />
+	<http:request-config name="HTTP_Request_config1" doc:name="HTTP Request config" doc:id="f779d5d6-b970-46cc-a291-3d5a0e5c96a5" >
+		<http:request-connection host="localhost" port="8083" />
+	</http:request-config>
+	<munit:test name="exp-api-test-suite-post:\forgot-password:application\json:exp-api-configTest-UserNotFound" doc:id="0d0c9f51-08e2-4250-8337-a2566c00c167" description="Test">
+		<munit:behavior>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="41457c9c-b61a-4763-8ff4-c0c47e6cb608" processor="http:request">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="b709c741-7774-461c-9474-dba6e4b2076c" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="api/forgot-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[{&#10;      "status": 404,&#10;      "message": "User not found"&#10;    }]' />
+					<munit-tools:attributes value="#[{&#10;    statusCode: 404,&#10;    reasonPhrase: 'Not Found',&#10;    headers: {},&#10;    queryParams: {}&#10;}]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="2869f90f-b975-4442-a1e2-b9e62555c83c" >
+				<munit:payload value='#[{&#10;  "email": "notexists@gmail.com"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\forgot-password:application\json:exp-api-config" doc:id="227f295b-932b-45ae-b9df-a3ed5f10046a" name="post:\forgot-password:application\json:exp-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="d2823e08-1b33-44c1-be12-f7279a4cbb61" expression="#[payload.status]" is="#[MunitTools::equalTo(404)]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-post:\forgot-password:application\json:exp-api-configTest1-ResetLink-Succesfull" doc:id="ffa1e760-6abd-4ad3-ae1c-43e4db31ae61" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="92b34018-2ff5-47b6-b941-888d9ef8edb1" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="b709c741-7774-461c-9474-dba6e4b2076c" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="api/forgot-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[{&#10;    status: 202,&#10;    message: "Reset link has been sent to the user."&#10;}]' />
+					<munit-tools:attributes value="#[{&#10;  statusCode: 202&#10;}]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="ca4ada5e-a575-4fdc-a7e5-b80bc81648f2" >
+				<munit:payload value='#[{&#10;  email: "user@gmail.com"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\forgot-password:application\json:exp-api-config" doc:id="08c328eb-50f4-493d-b004-ea65e02654c2" name="post:\forgot-password:application\json:exp-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="57cea2a6-852e-47f3-b684-f5144662e1c5" expression="#[payload.status]" is="#[MunitTools::equalTo(202)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-get:\reset-password:exp-api-configTest-ValidToken" doc:id="506d06aa-e48d-4c15-964f-6343021553d6" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="122d74e0-d78e-43d3-bb73-892c2c8674c2" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="c813f7d7-d906-4f5c-9760-0358efe84430" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="/api/reset-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[{&#10;    valid: true,&#10;    token: "abc123",&#10;    message: "Token is valid. Please enter your new password."&#10;}]' />
+					<munit-tools:attributes value='#[{&#10;  "statusCode": 200&#10;}]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="59a337cf-6cce-4954-9a70-e2909c9b1f83" >
+				<munit:attributes value='#[{&#10;  queryParams: {&#10;    token: "abc123"&#10;  }&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\reset-password:exp-api-config" doc:id="af91605a-02ea-4be0-ac85-53301da6978b" name="get:\reset-password:exp-api-config"/>
+		</munit:execution>
+		<munit:validation>
+			<munit-tools:assert-that doc:name="Assert that" doc:id="9b2ce66d-d3d2-427d-ac43-518361e2fa92" expression="#[payload.valid]" is="#[MunitTools::equalTo(true)]"/>
+			<munit-tools:assert-that doc:name="Assert that" doc:id="17fdd622-0c15-4c0a-9eb9-f606cab8ed14" expression="#[payload.message]" is='#[MunitTools::equalTo("Token is valid. Please enter your new password.")]' />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-post:\reset-password:application\json:exp-api-configTest-Password-Successfull" doc:id="4da0ae31-2aa5-4158-a0e0-63562875db26" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="d7882a6d-f6d5-4459-9071-b7cc7bd71137" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a6968988-8101-49d7-a119-f43571015622" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="/api/reset-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[{&#10;    status: 200,&#10;    message: "Password has been reset successfully."&#10;}]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="46ab790b-98e2-45b3-9a96-7ecebfbf2f04" >
+				<munit:payload value='#[{&#10;  "token": "abc1234",&#10;  "newPassword": "NewP@ss123",&#10;  "confirmPassword": "NewP@ss123"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\reset-password:application\json:exp-api-config" doc:id="cc379a4c-09be-4049-8c0a-7cffc64f1a2d" name="post:\reset-password:application\json:exp-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="ec809693-94a7-49b3-9baf-d08c56092f3a" actual="#[payload.status as Number]" expected="#[200 as Number]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest-APIKIT:BAD_REQUEST" doc:id="2223a3fc-5bf3-4d62-b8be-269e9f51ae8d" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:enable-flow-sources >
+			<munit:enable-flow-source value="exp-api-main" />
+		</munit:enable-flow-sources>
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="318a3f62-cb75-4d2d-b845-dafeaabb2afc" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="7820eb07-d2b5-4e21-8632-af370b9b43b6" name="exp-api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="96e007bd-1d6c-451c-bcae-a9db05d7daad" is='#[MunitTools::equalTo(400)]' expression="#[vars.httpStatus]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest1-APIKIT:NOT_FOUND" doc:id="b924d12c-4ad8-4534-882b-d19abd79840d" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		
+		<munit:enable-flow-sources>
+			
+			<munit:enable-flow-source value="exp-api-main" />
+		</munit:enable-flow-sources>
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="08f4749f-5abf-4eaf-987f-5818cbd7c757" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="fa7bafbc-90a3-409c-b1b4-c9ba4a2fb6b4" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="96912e58-4555-44f6-a69c-252c900c65a9" is="#[MunitTools::equalTo(404)]" expression="#[vars.httpStatus]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest2-APIKIT:UNSUPPORTED_MEDIA_TYPE" doc:id="46fa64ae-bf9b-41ae-9b22-f5e2c078969d" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+		
+		<munit:enable-flow-sources>
+			
+			<munit:enable-flow-source value="exp-api-main" />
+		</munit:enable-flow-sources>
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="a94c1a2a-695d-454c-a988-50008149a76b" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="b243ad9c-10a6-4c1e-af2a-9def62054684" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="8c39376c-0ad4-4b1c-b472-35021c8c32b9" expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(415)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest3-APIKIT:METHOD_NOT_ALLOWED" doc:id="00eca959-0171-4aea-adcb-c55b36cd3752" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3c4b174f-b3f4-4370-841b-667a4689a399" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="64e815a0-32a4-4996-a2d0-27c3464ffac6" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="1f2d324f-da0f-4116-a79e-649c1df0ec8f" expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(405)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest4-APIKIT:NOT_ACCEPTABLE" doc:id="4faf322c-3cf4-4e80-b647-e1594ed2f698" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="8b44c17c-9cce-4ee1-b07a-4a825d6e1b30" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="4817bb29-486d-47b2-b4bf-cb5ab1b42c20" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="dd1d6e16-fb03-4889-bd53-3c87a62a81de" expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(406)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest5-HTTP:BAD_REQUEST" doc:id="e08ca40b-3715-4a0b-a658-aba79e0d5b75" description="Test" expectedErrorType="HTTP:BAD_REQUEST" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="cffe6b5b-10b0-40f2-957e-33e63da01823" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="3460daba-4738-4029-b210-3134154dc3a1" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="fe8504c2-9b6a-4a21-ba7d-1fac3130ef9e" expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(400)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-get:\reset-password:exp-api-configTest1-HTTP:BAD_REQUEST" doc:id="efdad6f7-29e0-45af-bb9b-585e9f3e0e7b" description="Test" expectedErrorType="HTTP:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="331134a8-6fec-4419-b361-7be774b273e4" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="c813f7d7-d906-4f5c-9760-0358efe84430" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="/api/reset-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to get:\reset-password:exp-api-config" doc:id="40ef65a7-68bd-4cdc-9a98-c4a335eef4a0" name="get:\reset-password:exp-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="ca5ef685-d629-4f3e-8a17-b3bc1fe95981" is="#[MunitTools::Toequal(400)]" expression="#[vars.httpStatus]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-get:\reset-password:exp-api-configTest2-HTTP:INTERNAL_SERVER_ERROR" doc:id="b9eb0283-92c5-4a09-8410-8e3ab6f2e81a" description="Test" expectedErrorType="HTTP:INTERNAL_SERVER_ERROR" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="1b1a4bb1-7c8d-489e-9070-35b86ea6746c" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="c813f7d7-d906-4f5c-9760-0358efe84430" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="/api/reset-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:INTERNAL_SERVER_ERROR" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to get:\reset-password:exp-api-config" doc:id="022daf72-4a3c-49ff-b1d1-2b0a5b2164c7" name="get:\reset-password:exp-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="ec47df3b-c618-4623-ba3f-b2f1f78aa295" expression="#[vars.httpStatus]" is="#[MunitTools::Toequal(500)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-get:\reset-password:exp-api-configTest3-HTTP:NOT_FOUND" doc:id="69e46ff3-b037-4783-a17f-da200d43e70f" description="Test" expectedErrorType="HTTP:NOT_FOUND" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3294eb39-0724-458e-8036-321e92fa60ec" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Request" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="c813f7d7-d906-4f5c-9760-0358efe84430" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="/api/reset-password" attributeName="path" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to get:\reset-password:exp-api-config" doc:id="06d04147-674c-4d16-8dce-be7fa8210b35" name="get:\reset-password:exp-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="f9a3b0d5-6d08-499a-bf72-53f077469f29" expression="#[vars.httpStatus]" is="#[MunitTools::Toequal(404)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-mainTest6-APIKIT:NOT_IMPLEMENTED" doc:id="fb471e85-4397-4df1-ad7b-6611e08a65ec" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="5ebad506-cc9c-482d-a0ec-9c3365451afd" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-main" doc:id="320e0e94-17b9-408a-ae12-3432346596f0" name="exp-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="b2bf798b-676e-48f9-b810-a283779a65d6" expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(501)]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="exp-api-test-suite-exp-api-consoleTest-APIKIT:NOT_FOUND" doc:id="a575ca2f-fed5-40e4-af97-7170e2021b6a" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="02485baa-ebb4-4389-aaff-c6585420038c" processor="apikit:console">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="exp-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to exp-api-console" doc:id="b062fdfa-29ab-4e88-96c8-1b4d4ffffb81" name="exp-api-console"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="1d366cf3-7628-4836-b030-810945848671" expression="#[vars.httpStatus]" is="#[MunitTools::Toequal(404)]"/>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

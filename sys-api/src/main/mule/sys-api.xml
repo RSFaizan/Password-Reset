@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+    <http:listener-config name="sys-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config name="sys-api-config" api="resource::dd43122e-8077-4e69-9a91-450aaed3b22f:sys-api:1.0.0:raml:zip:sys-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <db:config name="Database_Config" doc:name="Database Config" doc:id="d74ae8ee-6b21-4912-b3a8-f37ee1bd813c" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="root" database="project" />
+	</db:config>
+	<flow name="sys-api-main">
+        <http:listener config-ref="sys-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="sys-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="sys-api-console">
+        <http:listener config-ref="sys-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="sys-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\user-lookup:sys-api-config">
+		<choice doc:name="Choice" doc:id="48d9514a-c36c-4f0a-bb7d-41837db6674d">
+			<when expression="#[attributes.queryParams.email != null]">
+				<logger level="INFO" doc:name="Logger" doc:id="84bd7f27-3212-4d3c-a2c8-d6c09bc8b128" message="#[payload]"/>
+				<db:select doc:name="Select" doc:id="f66c7e97-2cd1-4dc0-98d5-201a1057331e" config-ref="Database_Config">
+					<db:sql><![CDATA[SELECT user_id, email, status
+FROM project.users 
+WHERE email = :email]]></db:sql>
+					<db:input-parameters><![CDATA[#[{
+	"email":attributes.queryParams.email
+}]]]></db:input-parameters>
+				</db:select>
+				<ee:transform doc:name="Transform Message" doc:id="589d735e-bdd7-4da4-afac-ac6d68608ee4">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+if (isEmpty(payload) or payload == null)
+{
+  found: false,
+  userId: "",
+  email: attributes.queryParams.email,
+  status: ""
+}
+else
+{
+  found: true,
+  userId: payload[0].user_id,
+  email: payload[0].email,
+  status: payload[0].status
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<when expression="#[attributes.queryParams.token != null]">
+				<db:select doc:name="Select" doc:id="1416ff26-5123-435e-b324-184b93e47074" config-ref="Database_Config">
+					<db:sql><![CDATA[SELECT token, user_id, expires_at, is_used
+FROM reset_tokens
+WHERE token = :token;]]></db:sql>
+					<db:input-parameters><![CDATA[#[{
+	"token":attributes.queryParams.token
+}]]]></db:input-parameters>
+				</db:select>
+				<ee:transform doc:name="Transform Message" doc:id="02bdc01a-4c73-4700-94dc-797a102d3dc5">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+if (sizeOf(payload) > 0)
+{
+    valid: true,
+    userId: payload[0].user_id,
+    token: payload[0].token,
+   isUsed: payload[0].is_used as Boolean default false,
+    expiresAt: payload[0].expires_at // <-- ADD THIS LINE HERE
+}
+else
+{
+    valid: false,
+    userId: "",	
+    token: attributes.queryParams.token default "",
+    isUsed: true,
+    expiresAt: null
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise>
+				<ee:transform doc:name="Transform Message" doc:id="3773fb3a-dfb2-4143-8013-427106eb5435">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+if (attributes.queryParams.email == null or attributes.queryParams.email == "")
+{
+  found: false,
+  status: 400,
+  message: "Email is required."
+}
+else if (attributes.queryParams.token == null or attributes.queryParams.token == "")
+{
+  found: false,
+  status: 400,
+  message: "Token is required."
+}
+else
+{
+  found: false,
+  userId: "",
+  email: attributes.queryParams.email,
+  status: ""
+}
+
+]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<error-handler ref="sys-errorHandlersError_Handler" />
+    </flow>
+    <flow name="post:\token-password:application\json:sys-api-config">
+		<choice doc:name="Choice" doc:id="ea5c1f92-2943-4c1a-a7ce-cfec83179b21" >
+			<when expression='#[payload.action == "SAVE_TOKEN"]'>
+				<db:insert doc:name="Insert" doc:id="2488c7d9-521d-412e-b07c-fa273e5cf443" config-ref="Database_Config">
+					<db:sql ><![CDATA[INSERT INTO project.reset_tokens (token, user_id, expires_at, is_used)
+VALUES (:token, :userId, :expiresAt, FALSE);]]></db:sql>
+					<db:input-parameters ><![CDATA[#[{
+  token: payload.token,
+  userId: payload.userId,
+  expiresAt: payload.expiresAt
+}]]]></db:input-parameters>
+				</db:insert>
+				<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "200",
+  message: "Token saved successfully."
+} ]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+			</when>
+			<when expression='#[payload.action == "UPDATE_PASSWORD"]'>
+				<!-- [STUDIO:"Temperoray payload1"]<ee:transform doc:name="Temperoray payload1" doc:id="9c91e692-7269-45f5-a983-a717502f1096">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+&#45;&#45;-
+{
+  "userId": "user-001",
+  "token": "550e8400-e29b-41d4-a716-446655440000",
+  "expiresAt": "2024-06-01T10:45:00Z",
+  "newPasswordHash": "2b10hashedvalue",
+  "action": "UPDATE_PASSWORD"
+}&#93;&#93;></ee:set-payload>
+					</ee:message>
+				</ee:transform> [STUDIO] -->
+				<db:update doc:name="Update" doc:id="d014f6c1-6c86-4c12-9434-28e4dfe17692" config-ref="Database_Config">
+					<db:sql ><![CDATA[UPDATE users
+SET password_hash = :newPasswordHash
+WHERE user_id = :userId;]]></db:sql>
+					<db:input-parameters ><![CDATA[#[{
+  newPasswordHash: payload.newPasswordHash,
+  userId: payload.userId
+}]]]></db:input-parameters>
+				</db:update>
+				<db:update doc:name="Update" doc:id="b3a3829a-6d63-4193-a815-79819b44a1b1" config-ref="Database_Config">
+					<db:sql ><![CDATA[UPDATE reset_tokens
+SET is_used = 1
+WHERE token = :token;]]></db:sql>
+					<db:input-parameters ><![CDATA[#[{
+  token: payload.token
+}]]]></db:input-parameters>
+				</db:update>
+				<ee:transform doc:name="Transform Message" doc:id="c7fef83a-4644-44e5-aa71-92df98f2a6f6" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "200",
+  message: "Updated Password successfully."
+} ]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Transform Message" doc:id="31bf4933-4190-4576-afcd-e08ad393f933" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "status": 400,
+  "message": "Invalid action provided"
+}
+]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<error-handler ref="sys-errorHandlersError_Handler" />
+    </flow>
+</mule>

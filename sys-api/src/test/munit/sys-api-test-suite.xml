@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:workday="http://www.mulesoft.org/schema/mule/workday"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+	xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+http://www.mulesoft.org/schema/mule/workday http://www.mulesoft.org/schema/mule/workday/current/mule-workday.xsd">
+	<munit:config name="sys-api-test-suite.xml" />
+	<munit:test name="sys-api-test-suite-get:\user-lookup:sys-api-configTest-UserFound" doc:id="6c3502c6-9eaa-4fa3-bf05-8d65d1e26393" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="35dbc518-b033-4eb3-93bd-c264cd3db902" processor="db:select">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f66c7e97-2cd1-4dc0-98d5-201a1057331e" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[[{&#10;    user_id: "123",&#10;    email: "homep2525@gmail.com",&#10;    status: "ACTIVE"&#10;  }]]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="9f53877c-3d79-4d07-a7a9-f5396bfd1835" >
+				<munit:attributes value='#[{&#10;    queryParams: {&#10;      email: "user@gmail.com"&#10;    }&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\user-lookup:sys-api-config" doc:id="a6c74830-f309-44e5-8efd-631d38fb801c" name="get:\user-lookup:sys-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="5185f3f9-5193-4028-920f-804c52b6a8ff" actual="#[payload.found]" expected="#[true]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-get:\user-lookup:sys-api-configTest1-UserNotFound" doc:id="dd61da46-540c-4f07-bdbf-402fd7a3433c" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="158d6310-2157-41a6-bd6b-b4725e51a96c" processor="db:select" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f66c7e97-2cd1-4dc0-98d5-201a1057331e" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[[]]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="ed94fcbd-f0dd-4bd2-97e9-f7c41dde3827" >
+				<munit:payload value='#[{&#10;    queryParams: {&#10;      email: "user@gmail.com"&#10;    }&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\user-lookup:sys-api-config" doc:id="3ce00e59-c9fa-4a43-af86-01ac85bfb69f" name="get:\user-lookup:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="9e0e21be-887d-4186-90e6-fb931549133e" actual="#[payload.found]" expected="#[false]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-get:\user-lookup:sys-api-configTest2-TokenNotValid" doc:id="3be7b276-5e62-41e3-a36c-98ba4da41e80" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="bd72a382-010f-4899-81ed-3e049c6cfb2b" processor="db:select" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f66c7e97-2cd1-4dc0-98d5-201a1057331e" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[[&#10;  {&#10;    token: "abc",&#10;    user_id: "123",&#10;	expires_at: |2099-12-31T23:59:59|,&#10;    is_used: false&#10;  }&#10;]]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="241db5fa-5491-42a4-8064-b13161e4199b" >
+				<munit:attributes value='#[{&#10;    queryParams: {&#10;      token: "abc"&#10;    }&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\user-lookup:sys-api-config" doc:id="f94972ec-2e25-4b60-84ab-9cff1901dfaa" name="get:\user-lookup:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="86e83d1d-750a-4bfa-9e92-204d315cc811" actual="#[payload.valid]" expected="#[false]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-get:\user-lookup:sys-api-configTest3-ExpiredTime" doc:id="16055097-8024-49a3-ae07-e6d9ad6f22eb" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="4d78f7ab-5db0-4131-ad62-e1a979f70dc0" processor="db:select" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f66c7e97-2cd1-4dc0-98d5-201a1057331e" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[[&#10;  {&#10;    token: "abc123",&#10;    user_id: "123",&#10;    expires_at: |2020-01-01T00:00:00|,   // ✅ PAST DATE&#10;    is_used: false&#10;  }&#10;]]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="a85ead9f-734f-4c8f-a810-9442f0425ec0" >
+				<munit:attributes value='#[{&#10;    queryParams: {&#10;      token: "abc123"&#10;    }&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\user-lookup:sys-api-config" doc:id="86e4e781-5ea2-4472-b7dc-9944145c668b" name="get:\user-lookup:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="c4697f6d-5639-4c24-b2a4-faeca3f3e234" actual="#[payload.valid]" expected="#[false]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-get:\user-lookup:sys-api-configTest4-EmptyInformation" doc:id="e99e9e07-7e0b-4100-9854-8068f229839f" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="4d2f085f-b5ae-47a6-a358-4623b880f852" processor="db:select" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Select" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f66c7e97-2cd1-4dc0-98d5-201a1057331e" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[[]]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="e3846821-b35d-447e-ad80-75c1f8e83c73" >
+				<munit:attributes value='#[{&#10;    queryParams: {&#10;      token: "wrong-token"&#10;    }&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\user-lookup:sys-api-config" doc:id="3ecd26c9-757c-442a-8721-4a2738a9b9e5" name="get:\user-lookup:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="dc2f868a-34d2-45e1-a589-0d629d0293f7" actual="#[payload.valid]" expected="#[false]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest-TokenSaved" doc:id="31eaa8f1-5e9f-4853-a5bb-69fc9b50f81d" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="b69ce2a6-22e0-4f05-bd8b-635b4bcb5fe3" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[[1]]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="11b9113c-6e2d-41ae-8931-0f11ed69d555" >
+				<munit:payload value='#[{&#10;  userId: "123",&#10;  token: "abc123",&#10;  expiresAt: |2099-12-31T23:59:59|,&#10;  action: "SAVE_TOKEN"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="1287031e-e502-4d0b-8397-1ad536770753" name="post:\token-password:application\json:sys-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="dfdba458-1c00-490b-a484-157c6887e1a5" actual="#[payload.status]" expected='#["200"]'/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest1-SavePassword" doc:id="67f7dcf5-5a8e-4764-b342-1e670ed83e59" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ae45266a-06ad-4794-93f4-6271702f3347" processor="db:update">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Update" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="d014f6c1-6c86-4c12-9434-28e4dfe17692" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="257e54d7-e2c9-47a3-ba3c-bf0345aad340" processor="db:update">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Update" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="b3a3829a-6d63-4193-a815-79819b44a1b1" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[[1]]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="25bc4c3b-c89c-40f7-8014-5cafabb535f3" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    newPasswordHash: "hashed123",&#10;    action: "UPDATE_PASSWORD"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="3df94a90-5919-4e71-a31d-709ea5b785fa" name="post:\token-password:application\json:sys-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="21f953ad-fa6b-4fec-8b23-1330c610fb8b" actual="#[payload.status]" expected='#["200"]'/>
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="f824bb5d-c879-4e6f-9e64-8c93e5a54dd8" actual="#[payload.message]" expected='#["Updated Password successfully."]'/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest2-BadRequest" doc:id="7801fe39-b714-4310-af4c-5d14b24a1036" description="Test">
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="7ace84cc-0b2e-4f17-beef-4e778e8a58f9" >
+				<munit:payload value='#[{&#10;    action: "WRONG_ACTION"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="8249a1c4-9278-4545-80dc-c2d7aa0d5364" name="post:\token-password:application\json:sys-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="cd4ff3a3-2c98-4870-b9d2-44bff60358a6" actual="#[payload.status]" expected='#[400]'/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest-APIKIT:BAD_REQUEST" doc:id="544246e4-faaa-4bdd-8587-b8efb4c232dd" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ed53f4b9-4bc3-4c20-9239-f248a60a9a4f" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="409e25ef-caa4-46e8-8594-fc9fb75ddc88" name="sys-api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="128c9c89-7c79-408e-8803-749fdf101c77" actual="#[vars.httpStatus]" expected="#[400]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest1-APIKIT:NOT_FOUND" doc:id="ec2a29a4-576a-4e96-af52-143720fcac4f" description="Test" expectedErrorType="APIKIT:NOT_FOUND" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="32e3e5fd-1d8d-4bae-bcd6-032b8780f277" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="8cb2e954-deb5-4cbe-8ce5-202128ada14a" name="sys-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="085450cc-030e-4fe1-af27-523f977d21ec" actual="#[vars.httpStatus]" expected="#[404]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest2-APIKIT:METHOD_NOT_ALLOWED" doc:id="6e9eba6b-b094-4648-8096-5ee9c9054f3a" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="1d135c0e-efe1-49fc-876b-e1915bc2245d" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="a7e9cf84-0a47-485b-9e31-28ac77bb3d65" name="sys-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="21e0380b-f7b8-4d06-a2c2-ce8fe162a37f" actual="#[vars.httpStatus]" expected="#[405]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest3-APIKIT:NOT_ACCEPTABLE" doc:id="5a10ed10-d6ca-429c-a596-da00fdb8f404" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="8d013a6d-9f27-468b-8d39-8d51aa39f2e1" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="4aa0acb8-cc91-436e-ae73-73155b3f5a66" name="sys-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="87cfe300-4567-4598-95a8-869eef5ab646" actual="#[vars.httpStatus]" expected="#[406]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest4-APIKIT:UNSUPPORTED_MEDIA_TYPE" doc:id="833d7f36-502a-4250-b9bc-2f4e54b5fddf" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ef2761c3-7eab-47b9-b7fd-b81ffb62ce73" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="45cab86e-d9bb-4a7a-ac34-b4146f2ff33a" name="sys-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="3b6a0fc3-b3e8-46dc-99ba-e8ed33fc80b2" actual="#[vars.httpStatus]" expected="#[415]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-mainTest5-APIKIT:NOT_IMPLEMENTED" doc:id="854d8750-d260-4e8b-968f-3e93c899bf58" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="37418d0a-c46e-474a-9270-1d7549d8fc86" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-main" doc:id="0fd9e6ce-8386-44f7-8e59-57b529b0ac2b" name="sys-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="0afb32bd-5f85-43f7-8bc9-d3ae21c0d57e" actual="#[vars.httpStatus]" expected="#[501]" />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest3-DB:BAD_SQL_SYNTAX" doc:id="da767a57-da47-4663-9939-10e1e010e0f5" description="Test" expectedErrorType="DB:BAD_SQL_SYNTAX">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="a53a7747-2a68-4118-8cb3-c93efff081ba" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:BAD_SQL_SYNTAX" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="4b0585aa-1046-40d7-ab44-fe2360392242" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    expiresAt: |2099-12-31T23:59:59|,&#10;    action: "SAVE_TOKEN"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="8554c850-ef7e-43a2-86c5-591ce5955a2c" name="post:\token-password:application\json:sys-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="42278057-a384-4cdc-8dd9-89582bb9fb2f" actual="#[vars.httpStatus]" expected='#[500]'/>
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="524e872e-a730-4c79-b517-a3fe5ca177b8" actual="#[payload.error.description]" expected='#["Invalid SQL syntax detected. Please correct the database query."]'/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest4-DB:QUERY_EXECUTION" doc:id="1413624f-0eec-4658-8e4f-80bda3aab976" description="Test" expectedErrorType="DB:QUERY_EXECUTION" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="83388fcc-1c19-486c-8454-fb734604a1ed" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:QUERY_EXECUTION" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="ef57f31f-0215-4496-ab13-cc723f9d4bc0" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    expiresAt: |2099-12-31T23:59:59|,&#10;    action: "SAVE_TOKEN"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="901b1f2b-9d1a-41d7-8546-b2584a50e114" name="post:\token-password:application\json:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="6cd717cd-bd34-472e-bb74-e5e5c60e8cdd" actual="#[vars.httpStatus]" expected="#[500]" />
+			<munit-tools:assert-equals doc:name="Assert equals1" doc:id="a2588d95-d314-4071-b9b4-2770b98e52ce" actual="#[payload.error.description]" expected='#["Database operation failed. Please contact support or try again later."]' />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest5-DB:QUERY_EXECUTION" doc:id="7041be3b-878f-4411-a308-1f3345cb36e3" description="Test" expectedErrorType="DB:QUERY_EXECUTION" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="c59284e0-b001-46fb-ac86-94029c9522a8" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:QUERY_EXECUTION" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="8a806af1-9ba2-4490-bcc1-8b9bc604137e" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    expiresAt: |2099-12-31T23:59:59|,&#10;    action: "SAVE_TOKEN"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="19d1b184-16d3-4dcf-b09b-e8347ef8a924" name="post:\token-password:application\json:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="5c79ec08-2025-4420-963c-2232df31d59f" actual="#[vars.httpStatus]" expected="#[500]" />
+			<munit-tools:assert-equals doc:name="Assert equals1" doc:id="851c8085-8857-491c-85b1-ff38bf429d4c" actual="#[payload.error.description]" expected='#["Database operation failed. Please contact support or try again later."]' />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest6-DB:CONNECTIVITY" doc:id="4b775927-e81b-4c44-9134-0257937b722d" description="Test" expectedErrorType="DB:CONNECTIVITY" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="83e16663-098a-4c36-bf2d-bb2a8275e267" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="a7cc95b6-4db4-40c4-aa7e-ebdfdda4718e" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    expiresAt: |2099-12-31T23:59:59|,&#10;    action: "SAVE_TOKEN"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="4fab8e36-a5a6-494b-9ab6-8e95066f127e" name="post:\token-password:application\json:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="ca2a2219-158a-4bf8-8ac8-67adbe39d377" actual="#[vars.httpStatus]" expected="#[500]" />
+			<munit-tools:assert-equals doc:name="Assert equals1" doc:id="3ee35648-bac8-4e22-a6de-94a0873f471d" actual="#[payload.error.description]" expected='#["Database service is currently unavailable. Please try again later."]' />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-post:\token-password:application\json:sys-api-configTest7-ANY" doc:id="bf19acfe-d87e-4d47-bace-40dee936f99c" description="Test" expectedErrorType="ANY" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e94fc31d-7dcb-4ca6-b8a5-e89ba0d77ad9" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="2488c7d9-521d-412e-b07c-fa273e5cf443" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="ANY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="56d2833b-2e1b-4c84-b318-1409398aa51b" >
+				<munit:payload value='#[{&#10;    userId: "123",&#10;    token: "abc123",&#10;    expiresAt: |2099-12-31T23:59:59|,&#10;    action: "SAVE_TOKEN"&#10;  }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\token-password:application\json:sys-api-config" doc:id="90b435c5-1469-4519-8aec-2ec598cf7a50" name="post:\token-password:application\json:sys-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="6b65abe4-ba25-4d22-a4b5-293d54413114" actual="#[vars.httpStatus]" expected="#[500]" />
+			<munit-tools:assert-equals doc:name="Assert equals1" doc:id="21540ead-aa91-4902-ad14-7ca7a826c791" actual="#[payload.error.description]" expected='#["Please try again later."]' />
+		</munit:validation>
+	</munit:test>
+	<munit:test name="sys-api-test-suite-sys-api-consoleTest" doc:id="77dae4cf-04cf-45ee-a1fd-8491e400b543" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ec98a8fc-11b8-467b-88b2-8ca036a7d291" processor="apikit:console">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="sys-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to sys-api-console" doc:id="1c1ad9af-374d-46e6-a289-cde67176b15b" name="sys-api-console"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

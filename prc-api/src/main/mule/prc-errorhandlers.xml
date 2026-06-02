@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="prc-errorhandlersError_Handler-HTTP" doc:id="13ba68f2-e898-46f5-aef8-cc49d2b50983" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="f6b3df9d-b226-489d-b740-f3ef56dce926" type="HTTP:BAD_GATEWAY">
+			<ee:transform doc:name="Transform Message" doc:id="e4fe93c3-5724-47d6-ad80-be10102bd24f">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 502,
+    "type": "Bad Gateway",
+    "description": "Unable to process the request due to invalid response from upstream service."
+  }
+}
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate1" doc:id="d098e23c-7daa-49b2-8c2e-bb05cb0ed02a" type="HTTP:BAD_REQUEST">
+			<ee:transform doc:name="Transform Message" doc:id="b2250467-6a5b-4ea7-b6aa-1a8e4c3be87a">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 400,
+    "type": "Bad Request",
+    "description": "Invalid input provided or Token Expired . Please check the request data."
+  }
+}
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate2" doc:id="d8fac9af-8497-477b-a46d-434bcb83a597" type="HTTP:INTERNAL_SERVER_ERROR">
+			<ee:transform doc:name="Transform Message" doc:id="cd95f387-3d87-40ec-80d4-6430a4dd545b">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 500,
+    "type": "Internal Server Error",
+    "description": "An unexpected error occurred. Please try again later or Token may has been expired."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate3" doc:id="2862760f-9219-4ae8-b37c-e91890b00f8a" type="HTTP:NOT_FOUND">
+			<ee:transform doc:name="Transform Message" doc:id="bad0d827-4d18-48f7-a50b-da23cfe655fd">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 404,
+    "type": "Not Found",
+    "description": "The requested resource was not found."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate4" doc:id="29cc558e-c67e-49c8-86c3-c1f29df50622" type="ANY">
+			<ee:transform doc:name="Transform Message" doc:id="abc06054-e9e4-4098-b73d-d62c793784c0">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "type": "Any",
+    "description": "Something Went Wrong."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+	<error-handler name="prc-errorhandlersError_Handler1-HTTP-EMAIL" doc:id="ee3f2298-c1dd-47b6-8049-125c65e8d5c6" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="cb5cfd14-b73b-43f0-b5d7-84764cfce6b1" type="HTTP:BAD_GATEWAY" >
+			<ee:transform doc:name="Transform Message" doc:id="d62799b0-1eb5-43e8-8037-5cb9a287f9dd" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 502,
+    "type": "Bad Gateway",
+    "description": "Unable to process the request due to invalid response from upstream service."
+  }
+}
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate1" doc:id="8523e807-6b27-4552-b87d-d7f89bdb2cf4" type="HTTP:BAD_REQUEST" >
+			<ee:transform doc:name="Transform Message" doc:id="17b4f687-6648-48bf-9776-c8780903c733" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 400,
+    "type": "Bad Request",
+    "description": "Invalid input provided or Token Expired. Please check the request data."
+  }
+}
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate2" doc:id="dd6f1bbc-3c94-40fd-b663-2498ccc3d6b8" type="HTTP:INTERNAL_SERVER_ERROR" >
+			<ee:transform doc:name="Transform Message" doc:id="c3b803da-943d-400f-b781-dc30220ec7ef" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 500,
+    "type": "Internal Server Error",
+    "description": "An unexpected error occurred. Please try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate3" doc:id="ba266079-6688-4ef2-b6ac-be4a7111a949" type="HTTP:NOT_FOUND" >
+			<ee:transform doc:name="Transform Message" doc:id="822ea832-55b1-4085-96bc-5fdd2237cd3b" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 404,
+    "type": "Not Found",
+    "description": "The requested resource was not found."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate5" doc:id="284cf244-b1a2-4df7-8965-d9eebe1641ab" type="EMAIL:CONNECTIVITY" >
+			<ee:transform doc:name="Transform Message" doc:id="370dbd47-ccf4-4b59-a780-0788dd599ecf" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 503,
+    "type": "Service Unavailable",
+    "description": "Email service is currently unavailable. Please try again later."
+  }
+}
+
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate6" doc:id="10fa6018-e495-4dcd-bfa5-425987fbc154" type="EMAIL:RETRY_EXHAUSTED" >
+			<ee:transform doc:name="Transform Message" doc:id="edc798f1-14d4-47a0-b9d6-a0f7fc74c3a5" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "type": "Retry_exhasuted",
+    "description": "Email service is Exhasuted. Please try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate7" doc:id="2566521a-1167-4222-b549-23c2ccbdac6c" type="EMAIL:SEND" >
+			<ee:transform doc:name="Transform Message" doc:id="0b2ca51a-ef73-4d67-a0a0-7eeb7383a52c" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "type": "Send Error",
+    "description": "Email send error. Please try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate8" doc:id="4cbd4b99-fc31-4009-aab4-936af7422f64" type="ANY" >
+			<ee:transform doc:name="Transform Message" doc:id="ff787615-925e-4994-b649-6be97e697117" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "type": "Any",
+    "description": "Something Went Wrong."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="sys-errorHandlersError_Handler" doc:id="37608788-a27b-4338-8f98-ef156b8e06db" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate2" doc:id="be38fb56-b1b3-4706-9a36-0e84cd30a43f" type="DB:QUERY_EXECUTION" >
+			<ee:transform doc:name="Transform Message" doc:id="3d821a67-370d-4fa7-9337-7763c555cb8f" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 500,
+    "type": "Internal Server Error",
+    "description": "Database operation failed. Please contact support or try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate3" doc:id="ff0d633b-2e71-4e18-9c52-dd1950f222fd" type="DB:BAD_SQL_SYNTAX" >
+			<ee:transform doc:name="Transform Message" doc:id="3bf1cc27-48f8-4176-ad23-fd1fcfe02d9f" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 500,
+    "type": "Internal Server Error",
+    "description": "Invalid SQL syntax detected. Please correct the database query."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate1" doc:id="ad4b1775-4712-4a52-8dcb-a9685ed1ada8" type="DB:CONNECTIVITY">
+			<ee:transform doc:name="Transform Message" doc:id="d73407b7-ce0a-4e14-aa10-04cc66e20eb8">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    "code": 503,
+    "type": "Service Unavailable",
+    "description": "Database service is currently unavailable. Please try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="1d0fcf83-c6ef-4727-9cdd-fdb374d68f34" type="ANY">
+			<ee:transform doc:name="Transform Message" doc:id="924d87e4-08b5-4dfc-9b61-34b5e1186f91" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "error": {
+    
+    "type":"DB Error",
+    "description": "Please try again later."
+  }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>
